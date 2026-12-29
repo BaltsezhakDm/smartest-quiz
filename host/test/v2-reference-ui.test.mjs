@@ -1,0 +1,12 @@
+import assert from 'node:assert/strict';import fs from 'node:fs';import vm from 'node:vm';
+const ctx={window:{}};vm.createContext(ctx);vm.runInContext(fs.readFileSync(new URL('../src/v2-shared.js',import.meta.url),'utf8'),ctx);
+const {questionStage,queueRows}=ctx.window.QuizV2;
+assert.equal(questionStage(0,17,'Наука'),'Вопрос 1 из 17 · Наука');
+assert.equal(questionStage(11,6,'Логика'),'Вопрос 12 из 17 · Логика');
+assert.deepEqual(Array.from(queueRows([{id:0,name:'А',at:1000},{id:1,name:'Б',at:1130},{id:2,name:'В',at:1280}]),p=>p.delta),['+0,00 с','+0,13 с','+0,28 с']);
+assert.deepEqual(Array.from(queueRows([{id:0,name:'А'},{id:1,name:'Б',at:1130}]),p=>p.delta),['—','—']);
+const host=fs.readFileSync(new URL('../src/v2-host.html',import.meta.url),'utf8'),tv=fs.readFileSync(new URL('../src/v2-tv.html',import.meta.url),'utf8');
+for(const id of ['accept1','accept','penalty','reject','next','queue','exitMenu','hostFull','hostResults'])assert.equal((host.match(new RegExp('id="'+id+'"','g'))||[]).length,1,id);
+for(const id of ['tvStage','tvCategory','tvClock','tvQuestion','tvWinner','tvRoster','tvJoinBox','tvJoinToggle','tvFull','tvResults'])assert.equal((tv.match(new RegExp('id="'+id+'"','g'))||[]).length,1,id);
+assert.ok(tv.indexOf('id="tvQuestion"')<tv.indexOf('id="tvWinner"'));assert.ok(tv.indexOf('id="tvWinner"')<tv.indexOf('id="tvRoster"'));
+console.log('PASS actual question count, honest server queue delta, reference TV ordering and unique host controls');
